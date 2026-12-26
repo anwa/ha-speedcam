@@ -1,0 +1,47 @@
+get_statistics:
+  fields:
+    config_entry_id: &entry
+      selector:
+        config_entry:
+          integration: speedcam
+    period:
+      required: true
+      default: day
+      selector:
+        select:
+          translation_key: period
+          options:
+            - hour
+            - day
+            - month
+            - year
+    start: &start
+      required: true
+      selector:
+        datetime:
+    end: &end
+      required: true
+      selector:
+        datetime:
+get_profile:
+  fields:
+    config_entry_id: *entry
+    start: *start
+    end: *end
+get_cars:
+  fields:
+    config_entry_id: *entry
+    after:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 999999999999
+          mode: box
+    limit:
+      default: 1000
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box

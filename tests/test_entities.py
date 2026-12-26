@@ -112,12 +112,12 @@ async def test_camera_and_version(hass, speedcam) -> None:
     """A lost camera and an updated speedcam show without a restart."""
     entry = await add_entry(hass, speedcam)
     speedcam.camera_connected = False
-    speedcam.version = "0.7.0"
+    speedcam.version = "0.9.0"
     await poll(hass, entry)
     assert get_state(hass, "binary_sensor", "camera_connected").state == "off"
     assert get_state(hass, "sensor", "count_today").state == "3"
     [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    assert device.sw_version == "0.7.0"
+    assert device.sw_version == "0.9.0"
 
 
 async def _picture(hass, key: str) -> bytes:

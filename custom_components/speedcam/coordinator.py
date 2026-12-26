@@ -22,6 +22,7 @@ from .client import (
     UnsupportedVersionError,
 )
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, MAX_EVENT_AGE, MAX_FAILED_POLLS
+from .statistics import StatisticsCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +52,8 @@ class SpeedcamCoordinator(DataUpdateCoordinator[State]):
             ),
         )
         self.client = client
+        # Missing if the speedcam is older than 0.8.0.
+        self.statistics: StatisticsCoordinator | None = None
         self.data = state
         self.new_cars: tuple[Car, ...] = ()
         self.failed_polls = 0
@@ -100,6 +103,9 @@ class SpeedcamCoordinator(DataUpdateCoordinator[State]):
             _LOGGER.debug("Skipped %d old cars", skipped)
         if state.version != self.data.version:
             self._update_device(state)
+            if self.statistics is None:
+                # The new version may offer the statistics.
+                self._reload()
         return state
 
     async def _async_read(self) -> tuple[State, list[Car]]:

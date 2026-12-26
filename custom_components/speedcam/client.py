@@ -13,6 +13,8 @@ from yarl import URL
 
 API_VERSION = 1
 REQUEST_TIMEOUT = 5
+# Cars per answer of /cars.
+MAX_PAGE = 1000
 
 
 class SpeedcamError(Exception):
@@ -25,6 +27,14 @@ class InvalidTokenError(SpeedcamError):
 
 class UnexpectedAnswerError(SpeedcamError):
     """Something answered, but not like a speedcam."""
+
+
+class NotSupportedError(SpeedcamError):
+    """This version of the speedcam does not know the question yet."""
+
+
+class InvalidQueryError(SpeedcamError):
+    """The speedcam rejects the question and says why."""
 
 
 class UnsupportedVersionError(SpeedcamError):
@@ -45,6 +55,7 @@ class Car:
     direction: str | None
     speed_kmh: float | None
     has_image: bool
+    calibration: int | None = None
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> Car:
@@ -58,6 +69,7 @@ class Car:
             data.get("direction"),
             data.get("speed_kmh"),
             bool(data.get("has_image")),
+            data.get("calibration"),
         )
 
 
@@ -145,6 +157,40 @@ class SpeedcamClient:
             return State.from_json(json.loads(body))
         except (AttributeError, KeyError, TypeError, ValueError) as err:
             raise UnexpectedAnswerError(f"{type(err).__name__}: {err}") from err
+
+    async def async_cars(self, after: int) -> tuple[int, list[Car]]:
+        """Return the last ID and up to 1000 cars that follow an ID."""
+        data = await self.async_json("cars", {"after": after, "limit": MAX_PAGE})
+        try:
+            return int(data["last_id"]), [Car.from_json(car) for car in data["cars"]]
+        except (AttributeError, KeyError, TypeError, ValueError) as err:
+            raise UnexpectedAnswerError(f"{type(err).__name__}: {err}") from err
+
+    async def async_statistics(
+        self, period: str, start: datetime, end: datetime
+    ) -> dict[str, Any]:
+        """Return the evaluation of a time, split into periods."""
+        return await self.async_json(
+            "statistics",
+            {"period": period, "from": start.isoformat(), "to": end.isoformat()},
+        )
+
+    async def async_json(self, path: str, query: Mapping[str, Any]) -> dict[str, Any]:
+        """Return an answer that came with version 0.8.0 of the speedcam."""
+        status, _, body = await self._async_get(
+            path, {key: str(value) for key, value in query.items()}
+        )
+        if status == 404:
+            raise NotSupportedError("needs speedcam 0.8.0 or newer")
+        try:
+            data = json.loads(body) if status in (200, 400) else None
+        except ValueError as err:
+            raise UnexpectedAnswerError(f"{type(err).__name__}: {err}") from err
+        if not isinstance(data, dict):
+            raise UnexpectedAnswerError(f"HTTP status {status}")
+        if status == 400:
+            raise InvalidQueryError(str(data.get("error")))
+        return data
 
     async def async_image(self, car_id: int) -> bytes | None:
         """Return the picture of a car, or None if there is none (any more)."""

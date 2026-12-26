@@ -24,5 +24,8 @@ async def async_get_config_entry_diagnostics(
         "options": dict(entry.options),
         "last_update_success": coordinator.last_update_success,
         "failed_polls": coordinator.failed_polls,
+        "statistics": (
+            asdict(coordinator.statistics.data) if coordinator.statistics else None
+        ),
         "state": async_redact_data(asdict(coordinator.data), TO_REDACT),
     }

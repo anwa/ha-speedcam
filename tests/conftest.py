@@ -33,7 +33,7 @@ class FakeSpeedcam:
         """Start with a few old cars."""
         self.token = TOKEN
         self.instance_id = INSTANCE
-        self.version = "0.6.0"
+        self.version = "0.8.0"
         self.api_version = 1
         self.camera_connected: bool | None = True
         self.limit: int | None = 50
@@ -49,6 +49,15 @@ class FakeSpeedcam:
         self.fail_after: int | None = None
         self.state_requests: list[str | None] = []
         self.image_requests: list[int] = []
+        # Of the paths that came with 0.8.0.
+        self.has_statistics = True
+        self.statistics_status = 200
+        self.cars_requests: list[int] = []
+        self.queries: list[dict[str, str]] = []
+        self.measured_from: str | None = "2026-12-26T10:00:00+01:00"
+        self.measured_seconds: int | None = 5400
+        self.v85 = {"month": 48.5, "year": 47.5}
+        self.calibrations = [1]
         self.methods: set[str] = set()
         self.port = 0
         for speed in (30.0, 45.5, 38.8):
@@ -70,6 +79,7 @@ class FakeSpeedcam:
             "direction": direction,
             "speed_kmh": speed,
             "has_image": image,
+            "calibration": self.calibrations[-1],
         }
         self.cars.append(car)
         if image:
@@ -130,6 +140,30 @@ class FakeSpeedcam:
             }
         )
 
+    async def handle_cars(self, request: web.Request) -> web.Response:
+        """Answer like GET /cars."""
+        after, limit = int(request.query["after"]), int(request.query["limit"])
+        self.cars_requests.append(after)
+        new = [car for car in self.cars if car["id"] > after]
+        return web.json_response({"last_id": self.last_id, "cars": new[:limit]})
+
+    async def handle_statistics(self, request: web.Request) -> web.Response:
+        """Answer like GET /statistics and /statistics/profile, with one entry."""
+        query = dict(request.query)
+        self.queries.append(query)
+        for name in ("from", "to"):
+            assert datetime.fromisoformat(query[name]).tzinfo
+        if query["to"] <= query["from"]:
+            return web.json_response({"error": "to must be later"}, status=400)
+        entry = {
+            "v85_kmh": self.v85.get(query.get("period")),
+            "measured_seconds": self.measured_seconds,
+            "calibrations": self.calibrations,
+        }
+        return web.json_response(
+            {"measured_from": self.measured_from, "entries": [entry]}
+        )
+
     async def handle_image(self, request: web.Request) -> web.Response:
         """Answer like GET /cars/<id>/image."""
         car_id = int(request.match_info["id"])
@@ -150,6 +184,13 @@ class FakeSpeedcam:
             return web.Response(
                 status=self.status, headers={"Location": "/api/v1/state"}
             )
+        if request.path.startswith(("/api/v1/cars", "/api/v1/statistics")) and (
+            handler != self.handle_image
+        ):
+            if not self.has_statistics:
+                return web.json_response({"error": "not found"}, status=404)
+            if self.statistics_status != 200:
+                return web.Response(status=self.statistics_status)
         return await handler(request)
 
     async def start(self) -> None:
@@ -157,6 +198,9 @@ class FakeSpeedcam:
         app = web.Application(middlewares=[self.guard])
         app.router.add_get("/api/v1/state", self.handle_state)
         app.router.add_get("/api/v1/cars/{id}/image", self.handle_image)
+        app.router.add_get("/api/v1/cars", self.handle_cars)
+        app.router.add_get("/api/v1/statistics", self.handle_statistics)
+        app.router.add_get("/api/v1/statistics/profile", self.handle_statistics)
         self._runner = web.AppRunner(app, shutdown_timeout=0)
         await self._runner.setup()
         site = web.TCPSite(self._runner, "127.0.0.1", self.port)

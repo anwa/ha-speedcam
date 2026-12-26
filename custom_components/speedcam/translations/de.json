@@ -144,6 +144,57 @@
       },
       "maximum_yesterday": {
         "name": "Maximum gestern"
+      },
+      "count_total": {
+        "name": "Autos gesamt"
+      },
+      "over_limit_total": {
+        "name": "Autos über Limit gesamt"
+      },
+      "to_left_total": {
+        "name": "Autos nach links gesamt"
+      },
+      "to_right_total": {
+        "name": "Autos nach rechts gesamt"
+      },
+      "speed_below_30_total": {
+        "name": "Autos unter 30 km/h"
+      },
+      "speed_from_70_total": {
+        "name": "Autos ab 70 km/h"
+      },
+      "speed_30_to_40_total": {
+        "name": "Autos 30 bis 40 km/h"
+      },
+      "speed_40_to_50_total": {
+        "name": "Autos 40 bis 50 km/h"
+      },
+      "speed_50_to_60_total": {
+        "name": "Autos 50 bis 60 km/h"
+      },
+      "speed_60_to_70_total": {
+        "name": "Autos 60 bis 70 km/h"
+      },
+      "speed_sum_total": {
+        "name": "Summe Geschwindigkeiten"
+      },
+      "speed_sum_to_left_total": {
+        "name": "Summe Geschwindigkeiten nach links"
+      },
+      "speed_sum_to_right_total": {
+        "name": "Summe Geschwindigkeiten nach rechts"
+      },
+      "measured_total": {
+        "name": "Messzeit"
+      },
+      "v85_month": {
+        "name": "V85 dieser Monat"
+      },
+      "v85_year": {
+        "name": "V85 dieses Jahr"
+      },
+      "calibration": {
+        "name": "Kalibrierung"
       }
     }
   },
@@ -159,6 +210,82 @@
     },
     "wrong_speedcam": {
       "message": "An dieser Adresse antwortet eine andere Speedcam. Wurde sie neu aufgesetzt, als neues Gerät hinzufügen."
+    },
+    "not_supported": {
+      "message": "Dafür ist Speedcam 0.8.0 oder neuer nötig."
+    },
+    "invalid_query": {
+      "message": "Die Speedcam lehnt die Abfrage ab: {error}"
+    }
+  },
+  "selector": {
+    "period": {
+      "options": {
+        "hour": "Stunde",
+        "day": "Tag",
+        "month": "Monat",
+        "year": "Jahr"
+      }
+    }
+  },
+  "services": {
+    "get_statistics": {
+      "name": "Statistik abrufen",
+      "description": "Liefert Anzahl, Geschwindigkeiten, Richtungen und Klassen je Stunde, Tag, Monat oder Jahr.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Nur nötig, wenn es mehrere gibt."
+        },
+        "period": {
+          "name": "Zeitraum",
+          "description": "Wie die Zeit aufgeteilt wird. Höchstens 1000 Einträge."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Erster Zeitpunkt, der dazugehört."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Erster Zeitpunkt, der nicht mehr dazugehört."
+        }
+      }
+    },
+    "get_profile": {
+      "name": "Tagesprofil abrufen",
+      "description": "Liefert dieselben Werte nach Tageszeit und Wochentag.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Nur nötig, wenn es mehrere gibt."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Erster Zeitpunkt, der dazugehört."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Erster Zeitpunkt, der nicht mehr dazugehört."
+        }
+      }
+    },
+    "get_cars": {
+      "name": "Autos abrufen",
+      "description": "Liefert einzelne Autos, die ältesten zuerst.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Nur nötig, wenn es mehrere gibt."
+        },
+        "after": {
+          "name": "Ab ID",
+          "description": "Nur Autos nach dieser ID. Für die nächste Seite die ID des letzten Autos angeben."
+        },
+        "limit": {
+          "name": "Anzahl",
+          "description": "Höchstens so viele Autos."
+        }
+      }
     }
   }
 }

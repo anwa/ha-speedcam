@@ -144,6 +144,57 @@
       },
       "maximum_yesterday": {
         "name": "Maximum speed yesterday"
+      },
+      "count_total": {
+        "name": "Cars total"
+      },
+      "over_limit_total": {
+        "name": "Cars over limit total"
+      },
+      "to_left_total": {
+        "name": "Cars to the left total"
+      },
+      "to_right_total": {
+        "name": "Cars to the right total"
+      },
+      "speed_below_30_total": {
+        "name": "Cars below 30 km/h"
+      },
+      "speed_from_70_total": {
+        "name": "Cars from 70 km/h"
+      },
+      "speed_30_to_40_total": {
+        "name": "Cars 30 to 40 km/h"
+      },
+      "speed_40_to_50_total": {
+        "name": "Cars 40 to 50 km/h"
+      },
+      "speed_50_to_60_total": {
+        "name": "Cars 50 to 60 km/h"
+      },
+      "speed_60_to_70_total": {
+        "name": "Cars 60 to 70 km/h"
+      },
+      "speed_sum_total": {
+        "name": "Sum of speeds"
+      },
+      "speed_sum_to_left_total": {
+        "name": "Sum of speeds to the left"
+      },
+      "speed_sum_to_right_total": {
+        "name": "Sum of speeds to the right"
+      },
+      "measured_total": {
+        "name": "Measured time"
+      },
+      "v85_month": {
+        "name": "V85 this month"
+      },
+      "v85_year": {
+        "name": "V85 this year"
+      },
+      "calibration": {
+        "name": "Calibration"
       }
     }
   },
@@ -159,6 +210,82 @@
     },
     "wrong_speedcam": {
       "message": "A different speedcam answered at this address. If it was set up from scratch, add it as a new device."
+    },
+    "not_supported": {
+      "message": "This needs speedcam 0.8.0 or newer."
+    },
+    "invalid_query": {
+      "message": "The speedcam rejects the request: {error}"
+    }
+  },
+  "selector": {
+    "period": {
+      "options": {
+        "hour": "Hour",
+        "day": "Day",
+        "month": "Month",
+        "year": "Year"
+      }
+    }
+  },
+  "services": {
+    "get_statistics": {
+      "name": "Get statistics",
+      "description": "Returns number, speeds, directions and speed classes per hour, day, month or year.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Only needed if there is more than one."
+        },
+        "period": {
+          "name": "Period",
+          "description": "How the time is split. At most 1000 entries."
+        },
+        "start": {
+          "name": "Start",
+          "description": "First moment that belongs to it."
+        },
+        "end": {
+          "name": "End",
+          "description": "First moment that does not belong to it any more."
+        }
+      }
+    },
+    "get_profile": {
+      "name": "Get time-of-day profile",
+      "description": "Returns the same values by hour of the day and day of the week.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Only needed if there is more than one."
+        },
+        "start": {
+          "name": "Start",
+          "description": "First moment that belongs to it."
+        },
+        "end": {
+          "name": "End",
+          "description": "First moment that does not belong to it any more."
+        }
+      }
+    },
+    "get_cars": {
+      "name": "Get cars",
+      "description": "Returns single cars, oldest first.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Speedcam",
+          "description": "Only needed if there is more than one."
+        },
+        "after": {
+          "name": "After ID",
+          "description": "Only cars after this ID. For the next page, use the ID of the last car."
+        },
+        "limit": {
+          "name": "Number",
+          "description": "At most this many cars."
+        }
+      }
     }
   }
 }

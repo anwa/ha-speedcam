@@ -114,6 +114,65 @@ stimmen.
 - Der Mittelwert von „Letzte Geschwindigkeit“ ist nach Zeit gewichtet, nicht
   nach Autos.
 
+### Zähler für die langfristige Auswertung
+
+Dafür ist Speedcam 0.8.0 oder neuer nötig. Bei einer älteren fehlen sie und
+erscheinen nach einem Update von selbst.
+
+| Entität | Wert |
+|---|---|
+| Autos gesamt, nach links, nach rechts, über Limit | Zähler |
+| Autos unter 30, 30 bis 40, 40 bis 50, 50 bis 60, 60 bis 70, ab 70 km/h | Zähler |
+| Summe Geschwindigkeiten, auch je Richtung | Zähler in km/h |
+| Messzeit | Stunden, in denen Bilder der Kamera ankamen |
+| V85 dieser Monat, V85 dieses Jahr | von der Speedcam aus den einzelnen Autos berechnet |
+| Kalibrierung (Diagnose) | Nummer, die beim letzten Auto galt |
+
+Die Zähler beginnen mit allen Autos, die die Speedcam aufgezeichnet hat, und
+laufen nie zurück. Ihr Zuwachs in einer Stunde, an einem Tag, in einem Monat
+oder Jahr ist die Zahl der Autos in dieser Zeit. Autos, die während einer Pause
+von Home Assistant vorbeifuhren, kommen nachträglich dazu, und zwar zu dem
+Zeitpunkt, an dem sie gelesen werden.
+
+- **Durchschnitt für jeden Zeitraum:** Zuwachs der Summe der Geschwindigkeiten
+  geteilt durch den Zuwachs der Autos. Das ist genau, anders als ein Mittelwert
+  aus Mittelwerten.
+- **Autos pro Stunde:** Zuwachs der Autos geteilt durch den Zuwachs der
+  Messzeit. Eine Stunde ohne Autos und eine Stunde ohne Messung sind nicht
+  dasselbe.
+- 50,0 km/h zählt in der Klasse 50 bis 60, ist aber nicht über einem Limit
+  von 50.
+- „Über Limit“ rechnet mit dem Limit, das beim Zählen des Autos eingestellt
+  ist. Wird es geändert, bleibt das bisher Gezählte unverändert.
+- Wurde die Speedcam zurückgesetzt, zählen die Zähler weiter.
+- **Kalibrierung:** Geschwindigkeiten vor und nach einer neuen Kalibrierung sind
+  nicht vergleichbar. Die V85-Sensoren nennen im Attribut `calibrations` die
+  enthaltenen Kalibrierungen. Mehr als eine Nummer bedeutet einen gemischten
+  Wert.
+
+### Aktionen
+
+Drei Aktionen liefern Daten für Skripte, Dashboards oder Berichte. Sie lesen nur.
+
+| Aktion | Liefert |
+|---|---|
+| `speedcam.get_statistics` | Anzahl, Durchschnitt, V85, Maximum, Richtungen und Klassen je Stunde, Tag, Monat oder Jahr (höchstens 1000 Einträge) |
+| `speedcam.get_profile` | dasselbe nach Tageszeit und Wochentag |
+| `speedcam.get_cars` | einzelne Autos, bis zu 1000 je Aufruf |
+
+```yaml
+action: speedcam.get_statistics
+data:
+  period: day
+  start: "2026-12-01 00:00:00"
+  end: "2027-01-01 00:00:00"
+response_variable: result
+```
+
+Zeiten ohne Zeitzone gelten als Ortszeit. `measured_seconds` 0 bedeutet, dass
+nicht gemessen wurde, null, dass es unbekannt ist. In beiden Fällen heißt eine
+Anzahl von 0 nicht „keine Autos“.
+
 ## Verhalten bei Störungen
 
 - Schlagen Abfragen fehl, bleiben die letzten Werte bis zu zwei Abfragen lang
