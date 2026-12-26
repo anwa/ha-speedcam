@@ -1,0 +1,7 @@
+homeassistant==2026.12.3
+fnv-hash-fast==2.0.3
+psutil-home-assistant==0.0.1
+pytest
+pytest-asyncio
+ruff
+SQLAlchemy==2.1.9

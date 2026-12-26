@@ -1,0 +1,164 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a speedcam",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "host": "IP address or host name of the computer that runs the speedcam, without http://.",
+          "token": "The token set in the configuration of the speedcam."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Token"
+        },
+        "data_description": {
+          "host": "IP address or host name of the computer that runs the speedcam, without http://.",
+          "token": "Leave empty to keep the current one."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Enter the token again",
+        "description": "The speedcam does not accept the stored token any more.",
+        "data": {
+          "token": "Token"
+        },
+        "data_description": {
+          "token": "The token set in the configuration of the speedcam."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No answer. Check host and port, and whether a firewall blocks the connection.",
+      "invalid_auth": "The speedcam does not accept the token.",
+      "not_speedcam": "Something answered at this address, but not like a speedcam.",
+      "unsupported_version": "The speedcam uses version {version} of its interface, but this integration only supports version 1. Update the older of the two."
+    },
+    "abort": {
+      "already_configured": "This speedcam is already set up.",
+      "reconfigure_successful": "The connection was changed.",
+      "reauth_successful": "The token was changed.",
+      "wrong_speedcam": "A different speedcam answered at this address."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Reading interval"
+        },
+        "data_description": {
+          "scan_interval": "How often the speedcam is asked for new cars."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "camera_connected": {
+        "name": "Camera"
+      }
+    },
+    "event": {
+      "car_detected": {
+        "name": "Car detected",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "to_left": "To the left",
+              "to_right": "To the right",
+              "unknown_direction": "Unknown direction"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "last_car": {
+        "name": "Last car"
+      },
+      "fastest_today": {
+        "name": "Fastest car today"
+      }
+    },
+    "sensor": {
+      "last_speed": {
+        "name": "Last speed"
+      },
+      "last_direction": {
+        "name": "Last direction",
+        "state": {
+          "to_left": "To the left",
+          "to_right": "To the right"
+        }
+      },
+      "last_time": {
+        "name": "Time of last car"
+      },
+      "count_today": {
+        "name": "Cars today"
+      },
+      "over_limit_today": {
+        "name": "Cars over limit today"
+      },
+      "to_left_today": {
+        "name": "Cars to the left today"
+      },
+      "to_right_today": {
+        "name": "Cars to the right today"
+      },
+      "average_today": {
+        "name": "Average speed today"
+      },
+      "v85_today": {
+        "name": "V85 today"
+      },
+      "maximum_today": {
+        "name": "Maximum speed today"
+      },
+      "count_yesterday": {
+        "name": "Cars yesterday"
+      },
+      "over_limit_yesterday": {
+        "name": "Cars over limit yesterday"
+      },
+      "to_left_yesterday": {
+        "name": "Cars to the left yesterday"
+      },
+      "to_right_yesterday": {
+        "name": "Cars to the right yesterday"
+      },
+      "average_yesterday": {
+        "name": "Average speed yesterday"
+      },
+      "v85_yesterday": {
+        "name": "V85 yesterday"
+      },
+      "maximum_yesterday": {
+        "name": "Maximum speed yesterday"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "The speedcam does not answer: {error}"
+    },
+    "invalid_auth": {
+      "message": "The speedcam does not accept the token."
+    },
+    "unsupported_version": {
+      "message": "The speedcam uses version {version} of its interface, but this integration only supports version 1. Update the older of the two."
+    },
+    "wrong_speedcam": {
+      "message": "A different speedcam answered at this address. If it was set up from scratch, add it as a new device."
+    }
+  }
+}
